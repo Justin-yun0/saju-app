@@ -648,6 +648,169 @@
     return { targetYear, quarters, markdown };
   }
 
+  // =========================================================================
+  // 11. 결혼운 · 자녀운 심층 분석 & 향후 10년 인연/경사 타이밍
+  // =========================================================================
+  function analyzeMarriageAndChildren(saju, analysis, baseYear = 2026) {
+    const p = saju.pillars;
+    const isMale = saju.input.gender === 'M';
+    const gp = analysis.power.groupPercent;
+    const fav = analysis.yongsin.favorableElems;
+
+    // 홍란성(결혼·연애 길성) & 천희성(결혼·출산·집안 경사 길성) — 연지 기준 정통 공식
+    const hongranIdx = (3 - p.year.branch.idx + 12) % 12;
+    const cheonheeIdx = (hongranIdx + 6) % 12;
+
+    const spouseGroup = isMale ? '재성' : '관성';
+    const spouseTargetGods = isMale ? ['정재', '편재'] : ['정관', '편관'];
+    const childGroup = isMale ? '관성' : '식상';
+    const childTargetGods = isMale ? ['정관', '편관'] : ['식신', '상관'];
+
+    const spousePct = gp[spouseGroup];
+    const childPct = gp[childGroup];
+    const dayBrIsFav = fav.includes(p.day.branch.elem);
+    const hourP = p.hour;
+    const hourIsFav = hourP ? fav.includes(hourP.branch.elem) : null;
+
+    // 결혼 스타일 & 이상적 배우자상
+    const dayBrGod = p.day.branchTenGod;
+    const spouseProfileMap = {
+      '비견': { type: '친구 같은 동반자형 배우자', traits: '독립적이고 대등한 대화가 통하며 서로의 커리어와 개인 영역을 존중해 주는 사람' },
+      '겁재': { type: '에너지 넘치는 파트너형 배우자', traits: '추진력과 생활력이 강하고 함께 목표를 향해 달릴 때 시너지가 나는 활동적인 사람' },
+      '식신': { type: '따뜻하고 다정한 힐링형 배우자', traits: '온화하고 배려심이 깊으며 일상의 소소한 행복과 맛있는 식사를 함께 즐기는 편안한 사람' },
+      '상관': { type: '매력적이고 센스 있는 소통형 배우자', traits: '재치 있고 표현력이 풍부하며 삶의 활력과 새로운 시각을 불어넣어 주는 감각적인 사람' },
+      '편재': { type: '시야가 넓고 사교적인 확장형 배우자', traits: '현실 감각과 추진력이 뛰어나며 함께 여행·자산·인맥을 넓혀가는 밝고 쿨한 사람' },
+      '정재': { type: '성실하고 믿음직한 안정형 배우자', traits: '약속을 잘 지키고 가정을 알뜰하게 꾸리며 흔들림 없는 생활 기반을 함께 만드는 사람' },
+      '편관': { type: '카리스마와 책임감 있는 보호형 배우자', traits: '어려운 상황에서 중심을 잡아주고 결단력 있게 가정을 이끌어 주는 든든한 사람' },
+      '정관': { type: '반듯하고 신뢰감 높은 원칙형 배우자', traits: '예의와 책임감이 바르고 사회적 평판이 좋아 함께할수록 존중감이 깊어지는 사람' },
+      '편인': { type: '속이 깊고 지적인 영혼의 단짝형 배우자', traits: '깊은 대화가 통하고 서로의 내면과 혼자만의 휴식 시간을 존중해 주는 사려 깊은 사람' },
+      '정인': { type: '포용력 있고 따뜻한 지지형 배우자', traits: '정서적 안정감을 주고 힘든 날 편이 되어주며 따뜻한 가정을 만드는 배려 깊은 사람' }
+    };
+    const spouseProfile = spouseProfileMap[dayBrGod] || spouseProfileMap['정재'];
+
+    // 결혼 적기 스타일
+    let marriageTimingStyle;
+    if (spousePct < 10 || analysis.interactions.branchClashes.some(c => c.pair.includes('일주') || c.pair.includes('본인'))) {
+      marriageTimingStyle = '신중 선택 · 만혼(30대 초중반 이후) 유리형';
+    } else if (spousePct >= 24 && dayBrIsFav) {
+      marriageTimingStyle = '인연 활성 · 적령기 자연 성사형';
+    } else {
+      marriageTimingStyle = '신뢰 축적 · 안정 균형형';
+    }
+
+    // 자녀 인연 & 양육 스타일
+    let parentingStyle, childTalent;
+    if (childPct >= 22) {
+      parentingStyle = '활발한 소통 · 재능 발굴형 부모';
+      childTalent = '표현력·활동성·자기 주장이 또렷한 재능형 자녀와 인연이 깊습니다.';
+    } else if (childPct < 10) {
+      parentingStyle = '독립 존중 · 소수정예 집중형 부모';
+      childTalent = '차분하고 독립심이 강하며 자신의 세계를 스스로 개척하는 자녀와 잘 맞습니다.';
+    } else {
+      parentingStyle = '안정적 지지 · 신뢰 동반자형 부모';
+      childTalent = '균형 잡힌 성품으로 학업·사회생활에서 꾸준히 신뢰를 쌓는 자녀와 인연이 좋습니다.';
+    }
+
+    // 향후 10년(baseYear ~ baseYear+9) 결혼/인연 & 자녀/경사 타이밍 점수 계산
+    const timeline10y = [];
+    for (let y = baseYear; y < baseYear + 10; y++) {
+      const sObj = saju.seun.find(s => s.year === y);
+      if (!sObj) continue;
+      const pl = sObj.pillar;
+      let mScore = 54, cScore = 54;
+      const mTags = [], cTags = [];
+
+      // 배우자성 유입
+      if (spouseTargetGods.includes(pl.branchTenGod)) { mScore += 18; mTags.push('인연 기운 강세'); }
+      if (spouseTargetGods.includes(pl.stemTenGod)) { mScore += 10; if (!mTags.length) mTags.push('만남 기회 증가'); }
+
+      // 자녀성 유입
+      if (childTargetGods.includes(pl.branchTenGod)) { cScore += 18; cTags.push('자녀·경사 기운 강세'); }
+      if (childTargetGods.includes(pl.stemTenGod)) { cScore += 10; if (!cTags.length) cTags.push('자녀 인연 활성'); }
+
+      // 홍란 / 천희성 (결혼·출산 경사)
+      if (pl.branch.idx === hongranIdx) { mScore += 16; mTags.push('결혼·연애 길성(홍란)'); cScore += 6; }
+      if (pl.branch.idx === cheonheeIdx) { mScore += 12; mTags.push('집안 경사(천희)'); cScore += 16; cTags.push('출산·경사 길성(천희)'); }
+
+      // 일지(배우자궁) 합/충
+      const interDay = R.extractInteractions([
+        { key: 'day', label: '일주', stemIdx: p.day.stem.idx, branchIdx: p.day.branch.idx },
+        { key: 'luck_y', label: `${y}년`, stemIdx: pl.stem.idx, branchIdx: pl.branch.idx }
+      ]);
+      if (interDay.branchSixCombines.some(x => x.involvesExternal) || interDay.branchTrines.some(x => x.involvesExternal)) {
+        mScore += 16; mTags.push('배우자궁 합(결실)');
+      }
+      if (interDay.stemCombines.some(x => x.involvesExternal)) {
+        mScore += 10; mTags.push('깊은 인연 결속');
+      }
+      if (interDay.branchClashes.some(x => x.involvesExternal)) {
+        mScore -= 8; mTags.push('관계 변화·신중 조율');
+      }
+
+      // 시주(자녀궁) 합/충
+      if (hourP) {
+        const interHour = R.extractInteractions([
+          { key: 'hour', label: '시주', stemIdx: hourP.stem.idx, branchIdx: hourP.branch.idx },
+          { key: 'luck_y', label: `${y}년`, stemIdx: pl.stem.idx, branchIdx: pl.branch.idx }
+        ]);
+        if (interHour.branchSixCombines.some(x => x.involvesExternal) || interHour.branchTrines.some(x => x.involvesExternal)) {
+          cScore += 15; cTags.push('자녀궁 합(기쁨)');
+        }
+      }
+
+      // 용신 보너스
+      if (fav.includes(pl.branch.elem)) { mScore += 8; cScore += 10; if (!cTags.length) cTags.push('안정·도움 운'); }
+
+      timeline10y.push({
+        year: y,
+        manAge: sObj.manAge,
+        hanja: pl.hanja,
+        kor: pl.kor,
+        marriageScore: clamp(Math.round(mScore), 30, 98),
+        childrenScore: clamp(Math.round(cScore), 30, 98),
+        mTags: mTags.length ? mTags : ['평온·준비기'],
+        cTags: cTags.length ? cTags : ['안정·유지기']
+      });
+    }
+
+    const bestMarriageYears = [...timeline10y].sort((a, b) => b.marriageScore - a.marriageScore).slice(0, 3);
+    const bestChildrenYears = [...timeline10y].sort((a, b) => b.childrenScore - a.childrenScore).slice(0, 3);
+
+    // 기본 결혼운/자녀운 지수
+    const marriageBaseScore = clamp(Math.round(64 + (dayBrIsFav ? 14 : 0) + (spousePct >= 10 && spousePct <= 30 ? 10 : 3) - (analysis.interactions.branchClashes.some(c => c.pair.includes('일주') || c.pair.includes('본인')) ? 8 : 0)), 48, 95);
+    const childrenBaseScore = clamp(Math.round(66 + (hourIsFav ? 14 : (hourP ? 4 : 6)) + (childPct >= 10 && childPct <= 32 ? 10 : 4)), 50, 95);
+
+    const marriageAdvice = [
+      `향후 10년 중 인연과 결혼 결실 에너지가 가장 높은 [${bestMarriageYears.map(x => x.year + '년').join(' · ')}]을 핵심 기점으로 삼아 만남·결혼 준비를 계획하면 흐름이 자연스럽게 맞물립니다.`,
+      `당신에게 가장 잘 맞는 배우자는 '${spouseProfile.type}'입니다. 첫인상의 설렘보다 '${spouseProfile.traits}'인지 3가지 이상 확인하세요.`,
+      `결혼은 다른 두 에너지가 하나의 생활을 만드는 과정입니다. 가계·휴식·양가 소통 원칙을 초반에 문서처럼 명확히 합의하면 평생 든든한 복으로 남습니다.`
+    ];
+
+    const childrenAdvice = [
+      `향후 10년 중 자녀 경사·임신·자녀 성장 기쁨이 특히 돋보이는 해는 [${bestChildrenYears.map(x => x.year + '년').join(' · ')}]입니다.`,
+      `당신의 강점 양육 스타일은 '${parentingStyle}'입니다. ${childTalent}`,
+      `출산·육아 계획은 사주 타이밍보다 부부의 건강·경제적 여유·마음의 준비가 최우선이며, 자녀 교육비와 부부 노후 자금을 분리해 관리할수록 말년 자녀복이 크게 커집니다.`
+    ];
+
+    return {
+      marriageBaseScore,
+      childrenBaseScore,
+      spouseProfile,
+      marriageTimingStyle,
+      parentingStyle,
+      childTalent,
+      hongranBranch: M.BRANCHES[hongranIdx].hanja + '(' + M.BRANCHES[hongranIdx].animal + '띠 해)',
+      cheonheeBranch: M.BRANCHES[cheonheeIdx].hanja + '(' + M.BRANCHES[cheonheeIdx].animal + '띠 해)',
+      hasHourPillar: Boolean(hourP),
+      hourSummary: hourP ? `자녀궁(${hourP.hanja}) · ${hourIsFav ? '나를 돕는 든든한 기운' : '개성과 독립성이 뚜렷한 기운'}` : '출생 시각 미상 (사주 전체 자녀 기운 기준 분석)',
+      timeline10y,
+      bestMarriageYears,
+      bestChildrenYears,
+      marriageAdvice,
+      childrenAdvice
+    };
+  }
+
   return {
     DECISION_CONFIG,
     HOUR_SLOTS,
@@ -660,6 +823,7 @@
     buildWealthPortfolio,
     buildCommunicationCoach,
     matchSuccessArchetype,
-    buildYearlyOKR
+    buildYearlyOKR,
+    analyzeMarriageAndChildren
   };
 });

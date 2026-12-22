@@ -49,8 +49,9 @@ ${css}
         <div class="nav-pills">
           <button class="nav-pill active" type="button" data-nav="home">🏠 한눈에 대시보드</button>
           <button class="nav-pill" type="button" data-nav="core">🀄 원국·에너지</button>
+          <button class="nav-pill" type="button" data-nav="family">💍 결혼·자녀운</button>
           <button class="nav-pill" type="button" data-nav="luck">📈 대운·세운·월운</button>
-          <button class="nav-pill" type="button" data-nav="report">📖 6대 실전 가이드</button>
+          <button class="nav-pill" type="button" data-nav="report">📖 8대 실전 가이드</button>
           <button class="nav-pill" type="button" data-nav="toolkit">🧰 실전 툴킷 <span class="nav-badge">5</span></button>
           <button class="nav-pill" type="button" data-nav="lab">🚀 혁신 연구소 <span class="nav-badge">10</span></button>
         </div>
@@ -160,8 +161,8 @@ ${css}
     <!-- ==================== VIEW 1: 한눈에 대시보드 허브 ==================== -->
     <section class="view-section active" id="view-home">
       <div>
-        <div class="bento-group-title">📌 핵심 사주 분석 — 원하는 패널을 클릭하면 바로 이동합니다</div>
-        <div class="bento-grid-4" id="bentoCore"></div>
+        <div class="bento-group-title">📌 핵심 사주 분석 (5대 영역) — 원하는 패널을 클릭하면 바로 이동합니다</div>
+        <div class="bento-grid-5" id="bentoCore"></div>
       </div>
       <div>
         <div class="bento-group-title">🧰 실전 사주 툴킷 (5종) — 클릭하여 바로 실행</div>
@@ -204,6 +205,30 @@ ${css}
       </section>
     </section>
 
+    <!-- ==================== VIEW 2.5: 결혼운 · 자녀운 심층 분석 ==================== -->
+    <section class="view-section" id="view-family">
+      <div class="section-bar no-print">
+        <h2>💍 결혼운 · 배우자 인연 · 자녀운 심층 분석</h2>
+        <button class="btn btn-sm btn-soft" type="button" data-back-home>← 대시보드로</button>
+      </div>
+      <section class="card">
+        <div class="card-title">
+          <span>결혼 적기 · 배우자상 · 향후 10년 자녀/경사 타이밍</span>
+          <div class="no-print" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <label for="selFamilyBaseYear" style="font-size:12.5px;font-weight:700;color:var(--text-muted);">10년 기준 연도:</label>
+            <select id="selFamilyBaseYear" style="padding:5px 9px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-alt);color:var(--text);font-size:12.5px;">
+              <option value="2025">2025~2034년</option>
+              <option value="2026" selected>2026~2035년</option>
+              <option value="2027">2027~2036년</option>
+              <option value="2030">2030~2039년</option>
+            </select>
+            <button class="btn btn-sm btn-primary" id="btnFamilyToCompat" type="button">🤝 상대와 궁합 바로 보기</button>
+          </div>
+        </div>
+        <div id="familyContent"></div>
+      </section>
+    </section>
+
     <!-- ==================== VIEW 3: 대운 · 세운 · 월운 ==================== -->
     <section class="view-section" id="view-luck">
       <div class="section-bar no-print">
@@ -222,10 +247,10 @@ ${css}
       </section>
     </section>
 
-    <!-- ==================== VIEW 4: 6대 영역 실전 가이드 ==================== -->
+    <!-- ==================== VIEW 4: 8대 영역 실전 가이드 ==================== -->
     <section class="view-section" id="view-report">
       <div class="section-bar no-print">
-        <h2>📖 6대 영역 실전 사주 가이드 &amp; 앞으로의 행동 전략</h2>
+        <h2>📖 8대 영역 실전 사주 가이드 &amp; 앞으로의 행동 전략 (결혼·자녀운 포함)</h2>
         <button class="btn btn-sm btn-soft" type="button" data-back-home>← 대시보드로</button>
       </div>
       <section class="card">

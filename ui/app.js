@@ -225,6 +225,8 @@
     });
     $('btnCopyOkr').addEventListener('click', copyOkrMarkdown);
     $('btnAddCustomOkr').addEventListener('click', addCustomOkrItem);
+    $('selFamilyBaseYear').addEventListener('change', renderFamilyView);
+    $('btnFamilyToCompat').addEventListener('click', () => navigateTo('toolkit', { subTab: 'compat' }));
 
     applyPreset('modern');
   }
@@ -329,8 +331,78 @@
     renderInteractionsAndShinsal(saju, an);
     renderLuckTimeline(saju, an);
     renderReport(an);
+    renderFamilyView();
     renderExtrasPanel();
     renderInnovationLab();
+  }
+
+  function renderFamilyView() {
+    const saju = state.currentSaju, an = state.currentAnalysis;
+    if (!saju || !an) return;
+    const baseY = parseInt($('selFamilyBaseYear').value, 10) || new Date().getFullYear();
+    const fm = I.analyzeMarriageAndChildren(saju, an, baseY);
+
+    $('familyContent').innerHTML = `
+      <div class="two-col-eq" style="margin-bottom:16px;">
+        <div class="mini-box" style="margin:0;border-color:var(--accent);">
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:10px;">
+            <div class="score-circle"><span class="sc-num">${fm.marriageBaseScore}</span><span class="sc-sub">결혼운 지수</span></div>
+            <div>
+              <div style="font-size:15.5px;font-weight:800;">💍 결혼운 &amp; 배우자 인연</div>
+              <div style="font-size:12.5px;color:var(--accent);font-weight:700;margin-top:2px;">${fm.marriageTimingStyle}</div>
+            </div>
+          </div>
+          <p style="color:var(--text);margin-bottom:6px;"><b>잘 맞는 배우자상:</b> ${fm.spouseProfile.type} — ${fm.spouseProfile.traits}</p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+            <span class="pill pill-good">결혼·인연 TOP 3: ${fm.bestMarriageYears.map(x => `${x.year}년(${x.marriageScore}점)`).join(' · ')}</span>
+            <span class="pill">인연 길성 해: ${fm.hongranBranch}</span>
+          </div>
+        </div>
+
+        <div class="mini-box" style="margin:0;border-color:var(--accent);">
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:10px;">
+            <div class="score-circle"><span class="sc-num">${fm.childrenBaseScore}</span><span class="sc-sub">자녀운 지수</span></div>
+            <div>
+              <div style="font-size:15.5px;font-weight:800;">👶 자녀운 &amp; 양육 스타일</div>
+              <div style="font-size:12.5px;color:var(--accent);font-weight:700;margin-top:2px;">${fm.parentingStyle}</div>
+            </div>
+          </div>
+          <p style="color:var(--text);margin-bottom:6px;"><b>자녀 성향 · 궁합:</b> ${fm.childTalent} (${fm.hourSummary})</p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+            <span class="pill pill-good">자녀·경사 TOP 3: ${fm.bestChildrenYears.map(x => `${x.year}년(${x.childrenScore}점)`).join(' · ')}</span>
+            <span class="pill">출산·경사 길성 해: ${fm.cheonheeBranch}</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="font-size:14px;font-weight:800;color:var(--accent);margin-bottom:8px;">📅 향후 10년(${baseY}~${baseY + 9}년) 결혼 · 자녀 경사 타이밍 한눈에 보기</div>
+      <div class="planner-grid" style="margin-bottom:16px;">
+        ${fm.timeline10y.map(t => {
+          const isBestM = fm.bestMarriageYears.some(b => b.year === t.year);
+          const isBestC = fm.bestChildrenYears.some(b => b.year === t.year);
+          const cls = (isBestM || isBestC) ? 'good' : '';
+          return `
+            <div class="month-card ${cls}">
+              <div class="month-card-top">
+                <span>${t.year}년 <span style="font-weight:500;font-size:11px;color:var(--text-muted);">(만 ${t.manAge}세)</span></span>
+                <span class="hanja" style="font-size:12px;">${t.hanja}</span>
+              </div>
+              <div style="font-size:12px;">${isBestM ? '💍 ' : ''}결혼·인연: <b>${t.marriageScore}점</b> <span style="color:var(--text-muted);font-size:11px;">(${t.mTags[0]})</span></div>
+              <div style="font-size:12px;">${isBestC ? '👶 ' : ''}자녀·경사: <b>${t.childrenScore}점</b> <span style="color:var(--text-muted);font-size:11px;">(${t.cTags[0]})</span></div>
+            </div>`;
+        }).join('')}
+      </div>
+
+      <div class="two-col-eq">
+        <div class="advice-box" style="margin:0;">
+          <div class="advice-title">💍 앞으로의 결혼 · 배우자 실전 조언 3가지</div>
+          <ul class="advice-list">${fm.marriageAdvice.map(a => `<li>${a}</li>`).join('')}</ul>
+        </div>
+        <div class="advice-box" style="margin:0;">
+          <div class="advice-title">👶 앞으로의 자녀 · 양육 실전 조언 3가지</div>
+          <ul class="advice-list">${fm.childrenAdvice.map(a => `<li>${a}</li>`).join('')}</ul>
+        </div>
+      </div>`;
   }
 
   // =========================================================================
@@ -380,8 +452,9 @@
     const wpQ  = I.buildWealthPortfolio(saju, an);
     const archQ = I.matchSuccessArchetype(saju, an);
     const okrQ = I.buildYearlyOKR(saju, an, nowYear);
+    const famQ = I.analyzeMarriageAndChildren(saju, an, nowYear);
 
-    // 1) 핵심 사주 분석 4대 패널
+    // 1) 핵심 사주 분석 5대 패널
     $('bentoCore').innerHTML = `
       <button class="bento-card" type="button" data-go-view="core">
         <div class="bento-top"><span class="bento-icon">🀄</span><span class="bento-arrow">이동 →</span></div>
@@ -395,6 +468,12 @@
         <div class="bento-kpi">추천: ${R.ELEM_PLAIN[an.yongsin.primaryElem]}</div>
         <div class="bento-desc">${an.gyeokguk.plainTitle} · 시너지/주의 포인트 및 타고난 매력 ${an.shinsal.length}건 확인.</div>
       </button>
+      <button class="bento-card" type="button" data-go-view="family">
+        <div class="bento-top"><span class="bento-icon">💍</span><span class="bento-arrow">이동 →</span></div>
+        <div class="bento-title">결혼운 · 자녀운 심층 분석</div>
+        <div class="bento-kpi">결혼 ${famQ.bestMarriageYears[0].year}년 · 자녀 ${famQ.bestChildrenYears[0].year}년</div>
+        <div class="bento-desc">이상적 배우자상, 향후 10년 결혼·출산/경사 타이밍과 양육 전략을 봅니다.</div>
+      </button>
       <button class="bento-card" type="button" data-go-view="luck">
         <div class="bento-top"><span class="bento-icon">📈</span><span class="bento-arrow">이동 →</span></div>
         <div class="bento-title">10년 대운 · 올해 · 월별 흐름</div>
@@ -403,9 +482,9 @@
       </button>
       <button class="bento-card" type="button" data-go-view="report">
         <div class="bento-top"><span class="bento-icon">📖</span><span class="bento-arrow">이동 →</span></div>
-        <div class="bento-title">6대 영역 실전 가이드 & 조언</div>
-        <div class="bento-kpi">6개 챕터 × 실천 조언 18가지</div>
-        <div class="bento-desc">기질·성격·직업·재물·관계·건강별 실용 설명과 앞으로의 행동 조언을 봅니다.</div>
+        <div class="bento-title">8대 영역 실전 가이드 & 조언</div>
+        <div class="bento-kpi">8개 챕터 × 실천 조언 24가지</div>
+        <div class="bento-desc">기질·성격·직업·재물·관계·건강·결혼·자녀별 실용 해설과 앞으로의 조언.</div>
       </button>
     `;
 
@@ -1278,10 +1357,10 @@
     const d88 = M.calculateSaju({ year:1988, month:7, day:15, hour:0, minute:15, gender:'M', cityOrLon:'seoul', timeCorrection:'longitude' });
     check('1988 서머타임 자동 보정', d88.timeMeta.isDST && d88.timeMeta.adjustedSolarTime.day === 14 && d88.pillars.hour.branch.hanja === '亥', d88.eightChars.hanja);
     const an = R.analyzeSaju(d88);
-    check('6개 챕터 조언 18건 완비', an.report.length === 6 && an.report.every(sec => sec.advice.length === 3));
+    check('8개 챕터(결혼·자녀 포함) 조언 24건 완비', an.report.length === 8 && an.report.every(sec => sec.advice.length === 3));
     const mv = I.buildMultiverse12Hours(d88);
-    const okr = I.buildYearlyOKR(d88, an, 2026);
-    check('10종 혁신 기능 코어 정상 동작', mv.list.length === 12 && okr.quarters.length === 4, `12시진 & 4분기 OKR OK`);
+    const fm = I.analyzeMarriageAndChildren(d88, an, 2026);
+    check('결혼·자녀운 및 10종 혁신 기능 정상 동작', mv.list.length === 12 && fm.timeline10y.length === 10 && fm.bestMarriageYears.length === 3, `결혼TOP=${fm.bestMarriageYears[0].year}년 · 자녀TOP=${fm.bestChildrenYears[0].year}년`);
     $('testSummary').innerHTML = `<span class="pill ${fail === 0 ? 'pill-good' : 'pill-warn'}">실시간 검증 완료: PASS ${pass} / FAIL ${fail}</span>`;
     $('testLog').textContent = lines.join('\n');
   }

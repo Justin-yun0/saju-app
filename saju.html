@@ -533,8 +533,9 @@ body.hide-jargon .jargon-only { display: none !important; }
         <div class="nav-pills">
           <button class="nav-pill active" type="button" data-nav="home">🏠 한눈에 대시보드</button>
           <button class="nav-pill" type="button" data-nav="core">🀄 원국·에너지</button>
+          <button class="nav-pill" type="button" data-nav="family">💍 결혼·자녀운</button>
           <button class="nav-pill" type="button" data-nav="luck">📈 대운·세운·월운</button>
-          <button class="nav-pill" type="button" data-nav="report">📖 6대 실전 가이드</button>
+          <button class="nav-pill" type="button" data-nav="report">📖 8대 실전 가이드</button>
           <button class="nav-pill" type="button" data-nav="toolkit">🧰 실전 툴킷 <span class="nav-badge">5</span></button>
           <button class="nav-pill" type="button" data-nav="lab">🚀 혁신 연구소 <span class="nav-badge">10</span></button>
         </div>
@@ -644,8 +645,8 @@ body.hide-jargon .jargon-only { display: none !important; }
     <!-- ==================== VIEW 1: 한눈에 대시보드 허브 ==================== -->
     <section class="view-section active" id="view-home">
       <div>
-        <div class="bento-group-title">📌 핵심 사주 분석 — 원하는 패널을 클릭하면 바로 이동합니다</div>
-        <div class="bento-grid-4" id="bentoCore"></div>
+        <div class="bento-group-title">📌 핵심 사주 분석 (5대 영역) — 원하는 패널을 클릭하면 바로 이동합니다</div>
+        <div class="bento-grid-5" id="bentoCore"></div>
       </div>
       <div>
         <div class="bento-group-title">🧰 실전 사주 툴킷 (5종) — 클릭하여 바로 실행</div>
@@ -688,6 +689,30 @@ body.hide-jargon .jargon-only { display: none !important; }
       </section>
     </section>
 
+    <!-- ==================== VIEW 2.5: 결혼운 · 자녀운 심층 분석 ==================== -->
+    <section class="view-section" id="view-family">
+      <div class="section-bar no-print">
+        <h2>💍 결혼운 · 배우자 인연 · 자녀운 심층 분석</h2>
+        <button class="btn btn-sm btn-soft" type="button" data-back-home>← 대시보드로</button>
+      </div>
+      <section class="card">
+        <div class="card-title">
+          <span>결혼 적기 · 배우자상 · 향후 10년 자녀/경사 타이밍</span>
+          <div class="no-print" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <label for="selFamilyBaseYear" style="font-size:12.5px;font-weight:700;color:var(--text-muted);">10년 기준 연도:</label>
+            <select id="selFamilyBaseYear" style="padding:5px 9px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-alt);color:var(--text);font-size:12.5px;">
+              <option value="2025">2025~2034년</option>
+              <option value="2026" selected>2026~2035년</option>
+              <option value="2027">2027~2036년</option>
+              <option value="2030">2030~2039년</option>
+            </select>
+            <button class="btn btn-sm btn-primary" id="btnFamilyToCompat" type="button">🤝 상대와 궁합 바로 보기</button>
+          </div>
+        </div>
+        <div id="familyContent"></div>
+      </section>
+    </section>
+
     <!-- ==================== VIEW 3: 대운 · 세운 · 월운 ==================== -->
     <section class="view-section" id="view-luck">
       <div class="section-bar no-print">
@@ -706,10 +731,10 @@ body.hide-jargon .jargon-only { display: none !important; }
       </section>
     </section>
 
-    <!-- ==================== VIEW 4: 6대 영역 실전 가이드 ==================== -->
+    <!-- ==================== VIEW 4: 8대 영역 실전 가이드 ==================== -->
     <section class="view-section" id="view-report">
       <div class="section-bar no-print">
-        <h2>📖 6대 영역 실전 사주 가이드 &amp; 앞으로의 행동 전략</h2>
+        <h2>📖 8대 영역 실전 사주 가이드 &amp; 앞으로의 행동 전략 (결혼·자녀운 포함)</h2>
         <button class="btn btn-sm btn-soft" type="button" data-back-home>← 대시보드로</button>
       </div>
       <section class="card">
@@ -3414,13 +3439,103 @@ body.hide-jargon .jargon-only { display: none !important; }
     ];
     const ch6Advice = elemHabits[yongsin.primaryElem];
 
+    // ----- 챕터 7: 결혼운 · 배우자 인연 · 결혼 흐름 -----
+    const isMale = saju.input.gender === 'M';
+    const spouseGroup = isMale ? '재성' : '관성';
+    const spousePct = gp[spouseGroup];
+    const dayBrIsFav = yongsin.favorableElems.includes(p.day.branch.elem);
+
+    const ch7Items = [];
+    if (spousePct >= 24) {
+      ch7Items.push({
+        text: `이성·배우자 인연의 기운이 풍부해 만남의 기회가 자주 찾아오는 편입니다. 여러 인연이 스칠 수 있으므로 외적 조건이나 순간의 끌림보다 '함께 일상을 오래 버틸 수 있는 신뢰감'을 최우선 기준으로 삼을수록 결혼 만족도가 높아집니다.`,
+        basis: `${isMale ? '남성 배우자성(재성)' : '여성 배우자성(관성)'} ${spousePct}%`
+      });
+    } else if (spousePct < 10) {
+      ch7Items.push({
+        text: `타고난 사주에 배우자 인연 기운이 적게 표출되어, 가만히 기다리기보다 취미·소개·업무 등 접점을 의식적으로 넓히거나 운에서 인연이 들어오는 시기에 만나는 인연이 훨씬 깊고 단단합니다. 다소 늦더라도 신중하게 고른 인연이 오래가는 만혼 유리형입니다.`,
+        basis: `${spouseGroup} ${spousePct}% (표출 ${power.rawCounts[power.elemRoles[spouseGroup]]}자)`
+      });
+    } else {
+      ch7Items.push({
+        text: `배우자 인연의 기운이 안정적으로 자리 잡아, 극적인 갈등보다 서로 현실적인 책임을 나누며 차곡차곡 가정을 꾸려가는 건강한 결혼 흐름을 보입니다.`,
+        basis: `${spouseGroup} ${spousePct}%`
+      });
+    }
+
+    ch7Items.push({
+      text: dayBrIsFav
+        ? `배우자 자리(일지)에 나에게 큰 힘이 되는 기운이 들어와 있어, 결혼 후 마음이 안정되고 배우자의 현실적·정서적 도움을 받으며 운이 한 단계 올라가는 덕이 있습니다.`
+        : `배우자 자리(일지)의 기운이 나와 결이 달라 초반에는 생활 습관이나 가치관을 맞추는 조율 기간이 필요합니다. 다름을 틀림으로 보지 않고 역할을 분담하면 서로의 빈틈을 메우는 든든한 동반자가 됩니다.`,
+      basis: `일지 ${p.day.branch.hanja}(${ELEM_KOR[p.day.branch.elem]}, ${dayBrIsFav ? '용희신 작용' : '조율 필요'})`
+    });
+
+    const ch7Advice = [
+      spousePct < 10
+        ? `좋은 인연은 '운이 열리는 해(결혼·자녀운 패널 참고)'에 지인 소개·커뮤니티·배움의 장에서 들어올 확률이 높으니 그 시기에 적극적으로 만남을 열어두세요.`
+        : `연애 초반의 열정만으로 서두르기보다, 최소 사계절(1년) 동안 돈 관리·스트레스 대처·가족 태도를 함께 겪어본 뒤 결혼을 결정하세요.`,
+      dayClashed.length > 0
+        ? `결혼 후에도 각자의 독립된 방·취미 시간·개인 용돈 구간을 합의해 두면 사소한 충돌이 80% 이상 줄어듭니다.`
+        : `결혼 전 가계부 운영 방식(공동 통장 vs 각자 관리)과 집안 행사 원칙 3가지를 미리 글로 맞춰두면 신혼 갈등을 원천 차단할 수 있습니다.`,
+      `배우자에게 서운할 때 침묵하거나 비꼬지 말고, "나는 이럴 때 고맙고, 이럴 때 힘이 들어"처럼 구체적 행동 요청으로 대화하는 루틴을 만드세요.`
+    ];
+
+    // ----- 챕터 8: 자녀운 · 육아 스타일 · 자녀와의 인연 -----
+    const childGroup = isMale ? '관성' : '식상';
+    const childPct = gp[childGroup];
+    const hourP = p.hour;
+    const hourIsFav = hourP ? yongsin.favorableElems.includes(hourP.branch.elem) : null;
+    const hourClashed = hourP ? interactions.branchClashes.filter(c => c.pair.includes('시주') || c.pair.includes('말년')) : [];
+
+    const ch8Items = [];
+    if (childPct >= 22) {
+      ch8Items.push({
+        text: `자녀 인연과 돌봄·성장 에너지가 매우 풍부합니다. 자녀가 밝고 재능이 뚜렷하거나, 자녀를 계기로 부모 자신의 삶과 책임감이 크게 확장되는 인연이 강합니다.`,
+        basis: `${isMale ? '남성 자녀성(관성)' : '여성 자녀성(식상)'} ${childPct}%`
+      });
+    } else if (childPct < 10) {
+      ch8Items.push({
+        text: `자녀 기운이 조용하게 자리해 다자녀보다는 소수의 자녀에게 깊은 정성과 집중을 쏟거나, 자녀와 친구처럼 독립적인 거리를 존중하며 키우는 스타일이 잘 맞습니다. (출산·양육 계획은 본인 선택과 건강 관리가 최우선입니다.)`,
+        basis: `${childGroup} ${childPct}%`
+      });
+    } else {
+      ch8Items.push({
+        text: `자녀 기운이 균형 있게 자리해 부모와 자녀가 서로 무리한 집착 없이 건강하게 소통하며, 시간이 지날수록 든든한 지지자가 되어주는 안정적인 자녀운입니다.`,
+        basis: `${childGroup} ${childPct}%`
+      });
+    }
+
+    if (hourP) {
+      ch8Items.push({
+        text: hourIsFav
+          ? `자녀와 말년을 뜻하는 시주(${hourP.hanja})에 나에게 힘이 되는 기운이 머물러 있어, 자녀가 성장할수록 집안에 기쁨과 안정감을 더하고 노후에도 든든한 정서적 버팀목이 됩니다.`
+          : `자녀·말년 자리(시주 ${hourP.hanja})의 개성이 뚜렷해 자녀가 자기 주관이 강하거나 일찍 독립하는 경향이 있습니다. 통제하려 들수록 반발이 생기므로 믿고 지켜봐 줄 때 크게 성장합니다.`,
+        basis: `자녀궁 시주 ${hourP.hanja} (${hourP.branchTenGod}, 12운성 ${hourP.twelveStage.kor}${hourClashed.length ? ', 변화 충 작용' : ''})`
+      });
+    } else {
+      ch8Items.push({
+        text: `출생 시각이 미상이라 자녀궁(시주) 세부 위치는 제외하고 사주 전체의 자녀 기운 중심으로 풀이했습니다. 정확한 출생 시각을 확인해 입력하면 말년·자녀궁까지 정밀 분석됩니다.`,
+        basis: `출생 시각 미상 (삼주 기준)`
+      });
+    }
+
+    const ch8Advice = [
+      `자녀에게 부모의 기준이나 못다 이룬 꿈을 투영하기보다, 자녀만의 기질(호기심·체력·표현 방식)을 먼저 관찰해 강점을 칭찬해 주는 양육이 가장 빛을 발합니다.`,
+      hourClashed.length > 0
+        ? `자녀가 성장하면서 유학·기숙사·이른 독립 등 떨어져 지낼 계기가 생길 수 있는데, 이를 자연스러운 성장 과정으로 응원해 주면 오히려 관계가 깊어집니다.`
+        : `바쁜 일상 속에서도 주 1회 30분은 스마트폰 없이 자녀와 눈을 맞추고 이야기를 듣는 '전용 대화 시간'을 고정해 두세요.`,
+      `자녀 교육비와 본인의 노후 자금을 반드시 분리해 설계하세요. 부모가 경제적·정서적으로 단단할수록 자녀운과 말년 복이 함께 커집니다.`
+    ];
+
     return [
       { id: 'core',        title: '1. 나의 기본 기질과 에너지 사용법', items: ch1Items, advice: ch1Advice },
       { id: 'personality', title: '2. 성격 · 강점과 실수를 줄이는 의사결정법', items: ch2Items, advice: ch2Advice },
       { id: 'career',      title: '3. 직업 · 커리어 · 성공을 부르는 일의 방식', items: ch3Items, advice: ch3Advice },
       { id: 'wealth',      title: '4. 재물운과 돈이 모이는 실전 자산 전략', items: ch4Items, advice: ch4Advice },
-      { id: 'relation',    title: '5. 대인관계 · 연애 · 배우자 소통법', items: ch5Items, advice: ch5Advice },
-      { id: 'health',      title: '6. 건강 · 컨디션과 운을 높이는 생활 습관', items: ch6Items, advice: ch6Advice }
+      { id: 'relation',    title: '5. 대인관계 · 연애 · 소통법', items: ch5Items, advice: ch5Advice },
+      { id: 'health',      title: '6. 건강 · 컨디션과 운을 높이는 생활 습관', items: ch6Items, advice: ch6Advice },
+      { id: 'marriage',    title: '7. 결혼운 · 배우자 인연 · 결혼 생활 전략', items: ch7Items, advice: ch7Advice },
+      { id: 'children',    title: '8. 자녀운 · 양육 스타일 · 자녀와의 인연', items: ch8Items, advice: ch8Advice }
     ];
   }
 
@@ -4792,6 +4907,169 @@ body.hide-jargon .jargon-only { display: none !important; }
     return { targetYear, quarters, markdown };
   }
 
+  // =========================================================================
+  // 11. 결혼운 · 자녀운 심층 분석 & 향후 10년 인연/경사 타이밍
+  // =========================================================================
+  function analyzeMarriageAndChildren(saju, analysis, baseYear = 2026) {
+    const p = saju.pillars;
+    const isMale = saju.input.gender === 'M';
+    const gp = analysis.power.groupPercent;
+    const fav = analysis.yongsin.favorableElems;
+
+    // 홍란성(결혼·연애 길성) & 천희성(결혼·출산·집안 경사 길성) — 연지 기준 정통 공식
+    const hongranIdx = (3 - p.year.branch.idx + 12) % 12;
+    const cheonheeIdx = (hongranIdx + 6) % 12;
+
+    const spouseGroup = isMale ? '재성' : '관성';
+    const spouseTargetGods = isMale ? ['정재', '편재'] : ['정관', '편관'];
+    const childGroup = isMale ? '관성' : '식상';
+    const childTargetGods = isMale ? ['정관', '편관'] : ['식신', '상관'];
+
+    const spousePct = gp[spouseGroup];
+    const childPct = gp[childGroup];
+    const dayBrIsFav = fav.includes(p.day.branch.elem);
+    const hourP = p.hour;
+    const hourIsFav = hourP ? fav.includes(hourP.branch.elem) : null;
+
+    // 결혼 스타일 & 이상적 배우자상
+    const dayBrGod = p.day.branchTenGod;
+    const spouseProfileMap = {
+      '비견': { type: '친구 같은 동반자형 배우자', traits: '독립적이고 대등한 대화가 통하며 서로의 커리어와 개인 영역을 존중해 주는 사람' },
+      '겁재': { type: '에너지 넘치는 파트너형 배우자', traits: '추진력과 생활력이 강하고 함께 목표를 향해 달릴 때 시너지가 나는 활동적인 사람' },
+      '식신': { type: '따뜻하고 다정한 힐링형 배우자', traits: '온화하고 배려심이 깊으며 일상의 소소한 행복과 맛있는 식사를 함께 즐기는 편안한 사람' },
+      '상관': { type: '매력적이고 센스 있는 소통형 배우자', traits: '재치 있고 표현력이 풍부하며 삶의 활력과 새로운 시각을 불어넣어 주는 감각적인 사람' },
+      '편재': { type: '시야가 넓고 사교적인 확장형 배우자', traits: '현실 감각과 추진력이 뛰어나며 함께 여행·자산·인맥을 넓혀가는 밝고 쿨한 사람' },
+      '정재': { type: '성실하고 믿음직한 안정형 배우자', traits: '약속을 잘 지키고 가정을 알뜰하게 꾸리며 흔들림 없는 생활 기반을 함께 만드는 사람' },
+      '편관': { type: '카리스마와 책임감 있는 보호형 배우자', traits: '어려운 상황에서 중심을 잡아주고 결단력 있게 가정을 이끌어 주는 든든한 사람' },
+      '정관': { type: '반듯하고 신뢰감 높은 원칙형 배우자', traits: '예의와 책임감이 바르고 사회적 평판이 좋아 함께할수록 존중감이 깊어지는 사람' },
+      '편인': { type: '속이 깊고 지적인 영혼의 단짝형 배우자', traits: '깊은 대화가 통하고 서로의 내면과 혼자만의 휴식 시간을 존중해 주는 사려 깊은 사람' },
+      '정인': { type: '포용력 있고 따뜻한 지지형 배우자', traits: '정서적 안정감을 주고 힘든 날 편이 되어주며 따뜻한 가정을 만드는 배려 깊은 사람' }
+    };
+    const spouseProfile = spouseProfileMap[dayBrGod] || spouseProfileMap['정재'];
+
+    // 결혼 적기 스타일
+    let marriageTimingStyle;
+    if (spousePct < 10 || analysis.interactions.branchClashes.some(c => c.pair.includes('일주') || c.pair.includes('본인'))) {
+      marriageTimingStyle = '신중 선택 · 만혼(30대 초중반 이후) 유리형';
+    } else if (spousePct >= 24 && dayBrIsFav) {
+      marriageTimingStyle = '인연 활성 · 적령기 자연 성사형';
+    } else {
+      marriageTimingStyle = '신뢰 축적 · 안정 균형형';
+    }
+
+    // 자녀 인연 & 양육 스타일
+    let parentingStyle, childTalent;
+    if (childPct >= 22) {
+      parentingStyle = '활발한 소통 · 재능 발굴형 부모';
+      childTalent = '표현력·활동성·자기 주장이 또렷한 재능형 자녀와 인연이 깊습니다.';
+    } else if (childPct < 10) {
+      parentingStyle = '독립 존중 · 소수정예 집중형 부모';
+      childTalent = '차분하고 독립심이 강하며 자신의 세계를 스스로 개척하는 자녀와 잘 맞습니다.';
+    } else {
+      parentingStyle = '안정적 지지 · 신뢰 동반자형 부모';
+      childTalent = '균형 잡힌 성품으로 학업·사회생활에서 꾸준히 신뢰를 쌓는 자녀와 인연이 좋습니다.';
+    }
+
+    // 향후 10년(baseYear ~ baseYear+9) 결혼/인연 & 자녀/경사 타이밍 점수 계산
+    const timeline10y = [];
+    for (let y = baseYear; y < baseYear + 10; y++) {
+      const sObj = saju.seun.find(s => s.year === y);
+      if (!sObj) continue;
+      const pl = sObj.pillar;
+      let mScore = 54, cScore = 54;
+      const mTags = [], cTags = [];
+
+      // 배우자성 유입
+      if (spouseTargetGods.includes(pl.branchTenGod)) { mScore += 18; mTags.push('인연 기운 강세'); }
+      if (spouseTargetGods.includes(pl.stemTenGod)) { mScore += 10; if (!mTags.length) mTags.push('만남 기회 증가'); }
+
+      // 자녀성 유입
+      if (childTargetGods.includes(pl.branchTenGod)) { cScore += 18; cTags.push('자녀·경사 기운 강세'); }
+      if (childTargetGods.includes(pl.stemTenGod)) { cScore += 10; if (!cTags.length) cTags.push('자녀 인연 활성'); }
+
+      // 홍란 / 천희성 (결혼·출산 경사)
+      if (pl.branch.idx === hongranIdx) { mScore += 16; mTags.push('결혼·연애 길성(홍란)'); cScore += 6; }
+      if (pl.branch.idx === cheonheeIdx) { mScore += 12; mTags.push('집안 경사(천희)'); cScore += 16; cTags.push('출산·경사 길성(천희)'); }
+
+      // 일지(배우자궁) 합/충
+      const interDay = R.extractInteractions([
+        { key: 'day', label: '일주', stemIdx: p.day.stem.idx, branchIdx: p.day.branch.idx },
+        { key: 'luck_y', label: `${y}년`, stemIdx: pl.stem.idx, branchIdx: pl.branch.idx }
+      ]);
+      if (interDay.branchSixCombines.some(x => x.involvesExternal) || interDay.branchTrines.some(x => x.involvesExternal)) {
+        mScore += 16; mTags.push('배우자궁 합(결실)');
+      }
+      if (interDay.stemCombines.some(x => x.involvesExternal)) {
+        mScore += 10; mTags.push('깊은 인연 결속');
+      }
+      if (interDay.branchClashes.some(x => x.involvesExternal)) {
+        mScore -= 8; mTags.push('관계 변화·신중 조율');
+      }
+
+      // 시주(자녀궁) 합/충
+      if (hourP) {
+        const interHour = R.extractInteractions([
+          { key: 'hour', label: '시주', stemIdx: hourP.stem.idx, branchIdx: hourP.branch.idx },
+          { key: 'luck_y', label: `${y}년`, stemIdx: pl.stem.idx, branchIdx: pl.branch.idx }
+        ]);
+        if (interHour.branchSixCombines.some(x => x.involvesExternal) || interHour.branchTrines.some(x => x.involvesExternal)) {
+          cScore += 15; cTags.push('자녀궁 합(기쁨)');
+        }
+      }
+
+      // 용신 보너스
+      if (fav.includes(pl.branch.elem)) { mScore += 8; cScore += 10; if (!cTags.length) cTags.push('안정·도움 운'); }
+
+      timeline10y.push({
+        year: y,
+        manAge: sObj.manAge,
+        hanja: pl.hanja,
+        kor: pl.kor,
+        marriageScore: clamp(Math.round(mScore), 30, 98),
+        childrenScore: clamp(Math.round(cScore), 30, 98),
+        mTags: mTags.length ? mTags : ['평온·준비기'],
+        cTags: cTags.length ? cTags : ['안정·유지기']
+      });
+    }
+
+    const bestMarriageYears = [...timeline10y].sort((a, b) => b.marriageScore - a.marriageScore).slice(0, 3);
+    const bestChildrenYears = [...timeline10y].sort((a, b) => b.childrenScore - a.childrenScore).slice(0, 3);
+
+    // 기본 결혼운/자녀운 지수
+    const marriageBaseScore = clamp(Math.round(64 + (dayBrIsFav ? 14 : 0) + (spousePct >= 10 && spousePct <= 30 ? 10 : 3) - (analysis.interactions.branchClashes.some(c => c.pair.includes('일주') || c.pair.includes('본인')) ? 8 : 0)), 48, 95);
+    const childrenBaseScore = clamp(Math.round(66 + (hourIsFav ? 14 : (hourP ? 4 : 6)) + (childPct >= 10 && childPct <= 32 ? 10 : 4)), 50, 95);
+
+    const marriageAdvice = [
+      `향후 10년 중 인연과 결혼 결실 에너지가 가장 높은 [${bestMarriageYears.map(x => x.year + '년').join(' · ')}]을 핵심 기점으로 삼아 만남·결혼 준비를 계획하면 흐름이 자연스럽게 맞물립니다.`,
+      `당신에게 가장 잘 맞는 배우자는 '${spouseProfile.type}'입니다. 첫인상의 설렘보다 '${spouseProfile.traits}'인지 3가지 이상 확인하세요.`,
+      `결혼은 다른 두 에너지가 하나의 생활을 만드는 과정입니다. 가계·휴식·양가 소통 원칙을 초반에 문서처럼 명확히 합의하면 평생 든든한 복으로 남습니다.`
+    ];
+
+    const childrenAdvice = [
+      `향후 10년 중 자녀 경사·임신·자녀 성장 기쁨이 특히 돋보이는 해는 [${bestChildrenYears.map(x => x.year + '년').join(' · ')}]입니다.`,
+      `당신의 강점 양육 스타일은 '${parentingStyle}'입니다. ${childTalent}`,
+      `출산·육아 계획은 사주 타이밍보다 부부의 건강·경제적 여유·마음의 준비가 최우선이며, 자녀 교육비와 부부 노후 자금을 분리해 관리할수록 말년 자녀복이 크게 커집니다.`
+    ];
+
+    return {
+      marriageBaseScore,
+      childrenBaseScore,
+      spouseProfile,
+      marriageTimingStyle,
+      parentingStyle,
+      childTalent,
+      hongranBranch: M.BRANCHES[hongranIdx].hanja + '(' + M.BRANCHES[hongranIdx].animal + '띠 해)',
+      cheonheeBranch: M.BRANCHES[cheonheeIdx].hanja + '(' + M.BRANCHES[cheonheeIdx].animal + '띠 해)',
+      hasHourPillar: Boolean(hourP),
+      hourSummary: hourP ? `자녀궁(${hourP.hanja}) · ${hourIsFav ? '나를 돕는 든든한 기운' : '개성과 독립성이 뚜렷한 기운'}` : '출생 시각 미상 (사주 전체 자녀 기운 기준 분석)',
+      timeline10y,
+      bestMarriageYears,
+      bestChildrenYears,
+      marriageAdvice,
+      childrenAdvice
+    };
+  }
+
   return {
     DECISION_CONFIG,
     HOUR_SLOTS,
@@ -4804,7 +5082,8 @@ body.hide-jargon .jargon-only { display: none !important; }
     buildWealthPortfolio,
     buildCommunicationCoach,
     matchSuccessArchetype,
-    buildYearlyOKR
+    buildYearlyOKR,
+    analyzeMarriageAndChildren
   };
 });
 </script>
@@ -5035,6 +5314,8 @@ body.hide-jargon .jargon-only { display: none !important; }
     });
     $('btnCopyOkr').addEventListener('click', copyOkrMarkdown);
     $('btnAddCustomOkr').addEventListener('click', addCustomOkrItem);
+    $('selFamilyBaseYear').addEventListener('change', renderFamilyView);
+    $('btnFamilyToCompat').addEventListener('click', () => navigateTo('toolkit', { subTab: 'compat' }));
 
     applyPreset('modern');
   }
@@ -5139,8 +5420,78 @@ body.hide-jargon .jargon-only { display: none !important; }
     renderInteractionsAndShinsal(saju, an);
     renderLuckTimeline(saju, an);
     renderReport(an);
+    renderFamilyView();
     renderExtrasPanel();
     renderInnovationLab();
+  }
+
+  function renderFamilyView() {
+    const saju = state.currentSaju, an = state.currentAnalysis;
+    if (!saju || !an) return;
+    const baseY = parseInt($('selFamilyBaseYear').value, 10) || new Date().getFullYear();
+    const fm = I.analyzeMarriageAndChildren(saju, an, baseY);
+
+    $('familyContent').innerHTML = `
+      <div class="two-col-eq" style="margin-bottom:16px;">
+        <div class="mini-box" style="margin:0;border-color:var(--accent);">
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:10px;">
+            <div class="score-circle"><span class="sc-num">${fm.marriageBaseScore}</span><span class="sc-sub">결혼운 지수</span></div>
+            <div>
+              <div style="font-size:15.5px;font-weight:800;">💍 결혼운 &amp; 배우자 인연</div>
+              <div style="font-size:12.5px;color:var(--accent);font-weight:700;margin-top:2px;">${fm.marriageTimingStyle}</div>
+            </div>
+          </div>
+          <p style="color:var(--text);margin-bottom:6px;"><b>잘 맞는 배우자상:</b> ${fm.spouseProfile.type} — ${fm.spouseProfile.traits}</p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+            <span class="pill pill-good">결혼·인연 TOP 3: ${fm.bestMarriageYears.map(x => `${x.year}년(${x.marriageScore}점)`).join(' · ')}</span>
+            <span class="pill">인연 길성 해: ${fm.hongranBranch}</span>
+          </div>
+        </div>
+
+        <div class="mini-box" style="margin:0;border-color:var(--accent);">
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:10px;">
+            <div class="score-circle"><span class="sc-num">${fm.childrenBaseScore}</span><span class="sc-sub">자녀운 지수</span></div>
+            <div>
+              <div style="font-size:15.5px;font-weight:800;">👶 자녀운 &amp; 양육 스타일</div>
+              <div style="font-size:12.5px;color:var(--accent);font-weight:700;margin-top:2px;">${fm.parentingStyle}</div>
+            </div>
+          </div>
+          <p style="color:var(--text);margin-bottom:6px;"><b>자녀 성향 · 궁합:</b> ${fm.childTalent} (${fm.hourSummary})</p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+            <span class="pill pill-good">자녀·경사 TOP 3: ${fm.bestChildrenYears.map(x => `${x.year}년(${x.childrenScore}점)`).join(' · ')}</span>
+            <span class="pill">출산·경사 길성 해: ${fm.cheonheeBranch}</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="font-size:14px;font-weight:800;color:var(--accent);margin-bottom:8px;">📅 향후 10년(${baseY}~${baseY + 9}년) 결혼 · 자녀 경사 타이밍 한눈에 보기</div>
+      <div class="planner-grid" style="margin-bottom:16px;">
+        ${fm.timeline10y.map(t => {
+          const isBestM = fm.bestMarriageYears.some(b => b.year === t.year);
+          const isBestC = fm.bestChildrenYears.some(b => b.year === t.year);
+          const cls = (isBestM || isBestC) ? 'good' : '';
+          return `
+            <div class="month-card ${cls}">
+              <div class="month-card-top">
+                <span>${t.year}년 <span style="font-weight:500;font-size:11px;color:var(--text-muted);">(만 ${t.manAge}세)</span></span>
+                <span class="hanja" style="font-size:12px;">${t.hanja}</span>
+              </div>
+              <div style="font-size:12px;">${isBestM ? '💍 ' : ''}결혼·인연: <b>${t.marriageScore}점</b> <span style="color:var(--text-muted);font-size:11px;">(${t.mTags[0]})</span></div>
+              <div style="font-size:12px;">${isBestC ? '👶 ' : ''}자녀·경사: <b>${t.childrenScore}점</b> <span style="color:var(--text-muted);font-size:11px;">(${t.cTags[0]})</span></div>
+            </div>`;
+        }).join('')}
+      </div>
+
+      <div class="two-col-eq">
+        <div class="advice-box" style="margin:0;">
+          <div class="advice-title">💍 앞으로의 결혼 · 배우자 실전 조언 3가지</div>
+          <ul class="advice-list">${fm.marriageAdvice.map(a => `<li>${a}</li>`).join('')}</ul>
+        </div>
+        <div class="advice-box" style="margin:0;">
+          <div class="advice-title">👶 앞으로의 자녀 · 양육 실전 조언 3가지</div>
+          <ul class="advice-list">${fm.childrenAdvice.map(a => `<li>${a}</li>`).join('')}</ul>
+        </div>
+      </div>`;
   }
 
   // =========================================================================
@@ -5190,8 +5541,9 @@ body.hide-jargon .jargon-only { display: none !important; }
     const wpQ  = I.buildWealthPortfolio(saju, an);
     const archQ = I.matchSuccessArchetype(saju, an);
     const okrQ = I.buildYearlyOKR(saju, an, nowYear);
+    const famQ = I.analyzeMarriageAndChildren(saju, an, nowYear);
 
-    // 1) 핵심 사주 분석 4대 패널
+    // 1) 핵심 사주 분석 5대 패널
     $('bentoCore').innerHTML = `
       <button class="bento-card" type="button" data-go-view="core">
         <div class="bento-top"><span class="bento-icon">🀄</span><span class="bento-arrow">이동 →</span></div>
@@ -5205,6 +5557,12 @@ body.hide-jargon .jargon-only { display: none !important; }
         <div class="bento-kpi">추천: ${R.ELEM_PLAIN[an.yongsin.primaryElem]}</div>
         <div class="bento-desc">${an.gyeokguk.plainTitle} · 시너지/주의 포인트 및 타고난 매력 ${an.shinsal.length}건 확인.</div>
       </button>
+      <button class="bento-card" type="button" data-go-view="family">
+        <div class="bento-top"><span class="bento-icon">💍</span><span class="bento-arrow">이동 →</span></div>
+        <div class="bento-title">결혼운 · 자녀운 심층 분석</div>
+        <div class="bento-kpi">결혼 ${famQ.bestMarriageYears[0].year}년 · 자녀 ${famQ.bestChildrenYears[0].year}년</div>
+        <div class="bento-desc">이상적 배우자상, 향후 10년 결혼·출산/경사 타이밍과 양육 전략을 봅니다.</div>
+      </button>
       <button class="bento-card" type="button" data-go-view="luck">
         <div class="bento-top"><span class="bento-icon">📈</span><span class="bento-arrow">이동 →</span></div>
         <div class="bento-title">10년 대운 · 올해 · 월별 흐름</div>
@@ -5213,9 +5571,9 @@ body.hide-jargon .jargon-only { display: none !important; }
       </button>
       <button class="bento-card" type="button" data-go-view="report">
         <div class="bento-top"><span class="bento-icon">📖</span><span class="bento-arrow">이동 →</span></div>
-        <div class="bento-title">6대 영역 실전 가이드 & 조언</div>
-        <div class="bento-kpi">6개 챕터 × 실천 조언 18가지</div>
-        <div class="bento-desc">기질·성격·직업·재물·관계·건강별 실용 설명과 앞으로의 행동 조언을 봅니다.</div>
+        <div class="bento-title">8대 영역 실전 가이드 & 조언</div>
+        <div class="bento-kpi">8개 챕터 × 실천 조언 24가지</div>
+        <div class="bento-desc">기질·성격·직업·재물·관계·건강·결혼·자녀별 실용 해설과 앞으로의 조언.</div>
       </button>
     `;
 
@@ -6088,10 +6446,10 @@ body.hide-jargon .jargon-only { display: none !important; }
     const d88 = M.calculateSaju({ year:1988, month:7, day:15, hour:0, minute:15, gender:'M', cityOrLon:'seoul', timeCorrection:'longitude' });
     check('1988 서머타임 자동 보정', d88.timeMeta.isDST && d88.timeMeta.adjustedSolarTime.day === 14 && d88.pillars.hour.branch.hanja === '亥', d88.eightChars.hanja);
     const an = R.analyzeSaju(d88);
-    check('6개 챕터 조언 18건 완비', an.report.length === 6 && an.report.every(sec => sec.advice.length === 3));
+    check('8개 챕터(결혼·자녀 포함) 조언 24건 완비', an.report.length === 8 && an.report.every(sec => sec.advice.length === 3));
     const mv = I.buildMultiverse12Hours(d88);
-    const okr = I.buildYearlyOKR(d88, an, 2026);
-    check('10종 혁신 기능 코어 정상 동작', mv.list.length === 12 && okr.quarters.length === 4, `12시진 & 4분기 OKR OK`);
+    const fm = I.analyzeMarriageAndChildren(d88, an, 2026);
+    check('결혼·자녀운 및 10종 혁신 기능 정상 동작', mv.list.length === 12 && fm.timeline10y.length === 10 && fm.bestMarriageYears.length === 3, `결혼TOP=${fm.bestMarriageYears[0].year}년 · 자녀TOP=${fm.bestChildrenYears[0].year}년`);
     $('testSummary').innerHTML = `<span class="pill ${fail === 0 ? 'pill-good' : 'pill-warn'}">실시간 검증 완료: PASS ${pass} / FAIL ${fail}</span>`;
     $('testLog').textContent = lines.join('\n');
   }

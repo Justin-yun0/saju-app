@@ -66,6 +66,17 @@ assert('9) 성공 아키타입 매칭 & 분기점 벤치마크', arch.primary.ma
 const okr = innov.buildYearlyOKR(s1, a1, 2026);
 assert('10) 분기별(Q1~Q4) 1년 OKR 자동 설계기', okr.quarters.length === 4 && okr.markdown.includes('# 2026년'), `4분기 OKR & 마크다운 생성 완료`);
 
+// 11) Marriage & Children Deep Analysis (male, female, timeUnknown)
+const fmM = innov.analyzeMarriageAndChildren(s1, a1, 2026);
+const fmF = innov.analyzeMarriageAndChildren(s2, a2, 2026);
+const sUnk = manse.calculateSaju({ year: 1995, month: 5, day: 20, timeUnknown: true, gender: 'F' });
+const aUnk = myeongri.analyzeSaju(sUnk);
+const fmUnk = innov.analyzeMarriageAndChildren(sUnk, aUnk, 2026);
+assert('11) 결혼·자녀운 심층 분석 (남/여/시각미상 10년 타이밍)',
+  fmM.timeline10y.length === 10 && fmM.bestMarriageYears.length === 3 && fmM.bestChildrenYears.length === 3 &&
+  fmF.marriageAdvice.length === 3 && fmF.childrenAdvice.length === 3 && fmUnk.hasHourPillar === false,
+  `남 결혼TOP=${fmM.bestMarriageYears[0].year}년/자녀TOP=${fmM.bestChildrenYears[0].year}년, 여 결혼TOP=${fmF.bestMarriageYears[0].year}년`);
+
 console.log(`\n========================================`);
 console.log(`Innovations 10-Feature Test 결과: PASS ${passed} / FAIL ${failed}`);
 console.log(`========================================`);

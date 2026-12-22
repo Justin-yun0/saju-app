@@ -53,8 +53,8 @@ for (const tc of testCases) {
 
   // 1) 오행 백분율 합계 = 100 ± 0.5%
   const sumPct = Object.values(an.power.percent).reduce((a, b) => a + b, 0);
-  // 2) 모든 6개 리포트 챕터에 해설 + 근거 + 구체적 조언 3가지 존재
-  const allHaveBasis = an.report.length === 6 && an.report.every(sec =>
+  // 2) 모든 8개 리포트 챕터(결혼·자녀 포함)에 해설 + 근거 + 구체적 조언 3가지 존재
+  const allHaveBasis = an.report.length === 8 && an.report.every(sec =>
     sec.items.length > 0 &&
     sec.items.every(it => it.basis && it.basis.length > 3) &&
     Array.isArray(sec.advice) && sec.advice.length === 3 &&

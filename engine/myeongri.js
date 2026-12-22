@@ -1202,13 +1202,103 @@
     ];
     const ch6Advice = elemHabits[yongsin.primaryElem];
 
+    // ----- 챕터 7: 결혼운 · 배우자 인연 · 결혼 흐름 -----
+    const isMale = saju.input.gender === 'M';
+    const spouseGroup = isMale ? '재성' : '관성';
+    const spousePct = gp[spouseGroup];
+    const dayBrIsFav = yongsin.favorableElems.includes(p.day.branch.elem);
+
+    const ch7Items = [];
+    if (spousePct >= 24) {
+      ch7Items.push({
+        text: `이성·배우자 인연의 기운이 풍부해 만남의 기회가 자주 찾아오는 편입니다. 여러 인연이 스칠 수 있으므로 외적 조건이나 순간의 끌림보다 '함께 일상을 오래 버틸 수 있는 신뢰감'을 최우선 기준으로 삼을수록 결혼 만족도가 높아집니다.`,
+        basis: `${isMale ? '남성 배우자성(재성)' : '여성 배우자성(관성)'} ${spousePct}%`
+      });
+    } else if (spousePct < 10) {
+      ch7Items.push({
+        text: `타고난 사주에 배우자 인연 기운이 적게 표출되어, 가만히 기다리기보다 취미·소개·업무 등 접점을 의식적으로 넓히거나 운에서 인연이 들어오는 시기에 만나는 인연이 훨씬 깊고 단단합니다. 다소 늦더라도 신중하게 고른 인연이 오래가는 만혼 유리형입니다.`,
+        basis: `${spouseGroup} ${spousePct}% (표출 ${power.rawCounts[power.elemRoles[spouseGroup]]}자)`
+      });
+    } else {
+      ch7Items.push({
+        text: `배우자 인연의 기운이 안정적으로 자리 잡아, 극적인 갈등보다 서로 현실적인 책임을 나누며 차곡차곡 가정을 꾸려가는 건강한 결혼 흐름을 보입니다.`,
+        basis: `${spouseGroup} ${spousePct}%`
+      });
+    }
+
+    ch7Items.push({
+      text: dayBrIsFav
+        ? `배우자 자리(일지)에 나에게 큰 힘이 되는 기운이 들어와 있어, 결혼 후 마음이 안정되고 배우자의 현실적·정서적 도움을 받으며 운이 한 단계 올라가는 덕이 있습니다.`
+        : `배우자 자리(일지)의 기운이 나와 결이 달라 초반에는 생활 습관이나 가치관을 맞추는 조율 기간이 필요합니다. 다름을 틀림으로 보지 않고 역할을 분담하면 서로의 빈틈을 메우는 든든한 동반자가 됩니다.`,
+      basis: `일지 ${p.day.branch.hanja}(${ELEM_KOR[p.day.branch.elem]}, ${dayBrIsFav ? '용희신 작용' : '조율 필요'})`
+    });
+
+    const ch7Advice = [
+      spousePct < 10
+        ? `좋은 인연은 '운이 열리는 해(결혼·자녀운 패널 참고)'에 지인 소개·커뮤니티·배움의 장에서 들어올 확률이 높으니 그 시기에 적극적으로 만남을 열어두세요.`
+        : `연애 초반의 열정만으로 서두르기보다, 최소 사계절(1년) 동안 돈 관리·스트레스 대처·가족 태도를 함께 겪어본 뒤 결혼을 결정하세요.`,
+      dayClashed.length > 0
+        ? `결혼 후에도 각자의 독립된 방·취미 시간·개인 용돈 구간을 합의해 두면 사소한 충돌이 80% 이상 줄어듭니다.`
+        : `결혼 전 가계부 운영 방식(공동 통장 vs 각자 관리)과 집안 행사 원칙 3가지를 미리 글로 맞춰두면 신혼 갈등을 원천 차단할 수 있습니다.`,
+      `배우자에게 서운할 때 침묵하거나 비꼬지 말고, "나는 이럴 때 고맙고, 이럴 때 힘이 들어"처럼 구체적 행동 요청으로 대화하는 루틴을 만드세요.`
+    ];
+
+    // ----- 챕터 8: 자녀운 · 육아 스타일 · 자녀와의 인연 -----
+    const childGroup = isMale ? '관성' : '식상';
+    const childPct = gp[childGroup];
+    const hourP = p.hour;
+    const hourIsFav = hourP ? yongsin.favorableElems.includes(hourP.branch.elem) : null;
+    const hourClashed = hourP ? interactions.branchClashes.filter(c => c.pair.includes('시주') || c.pair.includes('말년')) : [];
+
+    const ch8Items = [];
+    if (childPct >= 22) {
+      ch8Items.push({
+        text: `자녀 인연과 돌봄·성장 에너지가 매우 풍부합니다. 자녀가 밝고 재능이 뚜렷하거나, 자녀를 계기로 부모 자신의 삶과 책임감이 크게 확장되는 인연이 강합니다.`,
+        basis: `${isMale ? '남성 자녀성(관성)' : '여성 자녀성(식상)'} ${childPct}%`
+      });
+    } else if (childPct < 10) {
+      ch8Items.push({
+        text: `자녀 기운이 조용하게 자리해 다자녀보다는 소수의 자녀에게 깊은 정성과 집중을 쏟거나, 자녀와 친구처럼 독립적인 거리를 존중하며 키우는 스타일이 잘 맞습니다. (출산·양육 계획은 본인 선택과 건강 관리가 최우선입니다.)`,
+        basis: `${childGroup} ${childPct}%`
+      });
+    } else {
+      ch8Items.push({
+        text: `자녀 기운이 균형 있게 자리해 부모와 자녀가 서로 무리한 집착 없이 건강하게 소통하며, 시간이 지날수록 든든한 지지자가 되어주는 안정적인 자녀운입니다.`,
+        basis: `${childGroup} ${childPct}%`
+      });
+    }
+
+    if (hourP) {
+      ch8Items.push({
+        text: hourIsFav
+          ? `자녀와 말년을 뜻하는 시주(${hourP.hanja})에 나에게 힘이 되는 기운이 머물러 있어, 자녀가 성장할수록 집안에 기쁨과 안정감을 더하고 노후에도 든든한 정서적 버팀목이 됩니다.`
+          : `자녀·말년 자리(시주 ${hourP.hanja})의 개성이 뚜렷해 자녀가 자기 주관이 강하거나 일찍 독립하는 경향이 있습니다. 통제하려 들수록 반발이 생기므로 믿고 지켜봐 줄 때 크게 성장합니다.`,
+        basis: `자녀궁 시주 ${hourP.hanja} (${hourP.branchTenGod}, 12운성 ${hourP.twelveStage.kor}${hourClashed.length ? ', 변화 충 작용' : ''})`
+      });
+    } else {
+      ch8Items.push({
+        text: `출생 시각이 미상이라 자녀궁(시주) 세부 위치는 제외하고 사주 전체의 자녀 기운 중심으로 풀이했습니다. 정확한 출생 시각을 확인해 입력하면 말년·자녀궁까지 정밀 분석됩니다.`,
+        basis: `출생 시각 미상 (삼주 기준)`
+      });
+    }
+
+    const ch8Advice = [
+      `자녀에게 부모의 기준이나 못다 이룬 꿈을 투영하기보다, 자녀만의 기질(호기심·체력·표현 방식)을 먼저 관찰해 강점을 칭찬해 주는 양육이 가장 빛을 발합니다.`,
+      hourClashed.length > 0
+        ? `자녀가 성장하면서 유학·기숙사·이른 독립 등 떨어져 지낼 계기가 생길 수 있는데, 이를 자연스러운 성장 과정으로 응원해 주면 오히려 관계가 깊어집니다.`
+        : `바쁜 일상 속에서도 주 1회 30분은 스마트폰 없이 자녀와 눈을 맞추고 이야기를 듣는 '전용 대화 시간'을 고정해 두세요.`,
+      `자녀 교육비와 본인의 노후 자금을 반드시 분리해 설계하세요. 부모가 경제적·정서적으로 단단할수록 자녀운과 말년 복이 함께 커집니다.`
+    ];
+
     return [
       { id: 'core',        title: '1. 나의 기본 기질과 에너지 사용법', items: ch1Items, advice: ch1Advice },
       { id: 'personality', title: '2. 성격 · 강점과 실수를 줄이는 의사결정법', items: ch2Items, advice: ch2Advice },
       { id: 'career',      title: '3. 직업 · 커리어 · 성공을 부르는 일의 방식', items: ch3Items, advice: ch3Advice },
       { id: 'wealth',      title: '4. 재물운과 돈이 모이는 실전 자산 전략', items: ch4Items, advice: ch4Advice },
-      { id: 'relation',    title: '5. 대인관계 · 연애 · 배우자 소통법', items: ch5Items, advice: ch5Advice },
-      { id: 'health',      title: '6. 건강 · 컨디션과 운을 높이는 생활 습관', items: ch6Items, advice: ch6Advice }
+      { id: 'relation',    title: '5. 대인관계 · 연애 · 소통법', items: ch5Items, advice: ch5Advice },
+      { id: 'health',      title: '6. 건강 · 컨디션과 운을 높이는 생활 습관', items: ch6Items, advice: ch6Advice },
+      { id: 'marriage',    title: '7. 결혼운 · 배우자 인연 · 결혼 생활 전략', items: ch7Items, advice: ch7Advice },
+      { id: 'children',    title: '8. 자녀운 · 양육 스타일 · 자녀와의 인연', items: ch8Items, advice: ch8Advice }
     ];
   }
 
